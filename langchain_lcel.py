@@ -1,3 +1,4 @@
+from operator import itemgetter
 from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate, PromptTemplate
 from langchain.chains import LLMChain, SimpleSequentialChain
@@ -32,12 +33,29 @@ modelo_cultural = ChatPromptTemplate.from_template("""
     que seja adequada para crianças e que tenha um bom custo-benefício.
     """)
 
+modelo_final = ChatPromptTemplate.from_messages(
+        [
+            ("ai", "Sugestão de viagem para a cidade de {cidade}"),
+            ("ai", "Restaurantes que você não pode deixar de visitar: {motivo}"),
+            ("ai", "Restaurantes populares entre locais e turistas: {restaurantes}"),
+            ("ai", "Atividades culturais imperdíveis: {lugares_culturais}"),
+            ("system", "Responda de forma entusiástica e amigável, como um agente de viagens experiente.")
+        ]
+    )
+
 llm = ChatOpenAI(model="gpt-5-nano")
 
 parte1 = modelo_cidade | llm | parseador
 parte2 = modelo_restaurante | llm | StrOutputParser()
 parte3 = modelo_cultural | llm | StrOutputParser()
+parte4 = modelo_final  | llm | StrOutputParser()
 
-cadeia = parte1 | parte2 | parte3
+cadeia = parte1 | { 
+        "restaurantes": parte2, 
+        "lugares_culturais": parte3, 
+        "cidade": itemgetter("cidade"),
+        "motivo": itemgetter("motivo")
+    } | parte4
+
 resultado = cadeia.invoke({"interesse": "praias"})
 print(resultado)
