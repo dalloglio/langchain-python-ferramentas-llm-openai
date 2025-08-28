@@ -22,7 +22,7 @@ llm = ChatOpenAI(model="gpt-5-nano")
 loader = TextLoader(file_path="Regulamento_Unidas_Sempre.txt", encoding="utf8")
 documents = loader.load()
 
-splitter = CharacterTextSplitter(chunk_size=1000)
+splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
 texts = splitter.split_documents(documents=documents)
 
 embeddings = OpenAIEmbeddings()
